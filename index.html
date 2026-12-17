@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MeeTask</title>
+<meta name="claude:search" content="To-do list app for tracking daily tasks, built mobile-first. A semicircle gauge shows how much of the list is done, with done and overdue counters, filter tabs, categories, priorities and due dates. Tasks are added from a bottom sheet and saved in the browser. Rounded cards, indigo accent, light and dark themes, Thai interface. Also called a task manager, checklist or planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg></div>
+      <div>
+        <div class="name">MeeTask</div>
+        <div class="today" id="todayText"></div>
+      </div>
+    </div>
+    <button class="pill" id="todayPill" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>วันนี้ <b id="todayCnt">0</b></span></button>
+  </header>
+
+  <section aria-label="ความคืบหน้า">
+    <div class="gauge">
+      <svg viewBox="0 0 300 172" aria-hidden="true">
+        <path class="g-track" pathLength="100" d="M 20 150 A 130 130 0 0 1 280 150"/>
+        <path class="g-prog" id="gArc" pathLength="100" d="M 20 150 A 130 130 0 0 1 280 150"/>
+        <text class="g-tick" x="20" y="169" text-anchor="middle">0%</text>
+        <text class="g-tick" x="280" y="169" text-anchor="middle">100%</text>
+      </svg>
+      <div class="g-text" role="status">
+        <div class="g-lbl" id="gLbl">เหลือต้องทำ</div>
+        <div class="g-val" id="gVal">0<small>งาน</small></div>
+        <div class="g-sub" id="gSub"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="split" aria-label="สรุปงาน">
+    <div class="okc">
+      <div class="s-top"><span class="badge"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4 10-10"/></svg></span><span>เสร็จแล้ว</span></div>
+      <div class="s-val" id="doneVal">0<small>งาน</small></div>
+    </div>
+    <div class="odc">
+      <div class="s-top"><span class="badge"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg></span><span>เกินกำหนด</span></div>
+      <div class="s-val" id="odVal">0<small>งาน</small></div>
+    </div>
+  </section>
+
+  <div class="seg" role="tablist" aria-label="กรองงาน" id="filters">
+    <button type="button" role="tab" data-f="all" aria-selected="true">ทั้งหมด</button>
+    <button type="button" role="tab" data-f="today" aria-selected="false">วันนี้</button>
+    <button type="button" role="tab" data-f="pending" aria-selected="false">ค้างอยู่</button>
+    <button type="button" role="tab" data-f="done" aria-selected="false">เสร็จแล้ว</button>
+  </div>
+  <section class="list" id="listSec" aria-label="รายการงาน"></section>
+</main>
+
+
+<button class="fab" id="fab" type="button" aria-label="เพิ่มงานใหม่"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<div class="layer" id="sheetLayer" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="p-head">
+      <button class="x" id="sheetClose" type="button" aria-label="ปิด"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="sheetTitle">เพิ่มงานใหม่</h2>
+    </div>
+    <form id="taskForm" novalidate autocomplete="off">
+      <div class="field"><label for="fTitle">งานที่ต้องทำ</label><input id="fTitle" type="text" maxlength="80" placeholder="เช่น ทำการบ้านคณิตศาสตร์" enterkeyhint="done"></div>
+      <p class="err" id="titleErr" aria-live="polite"></p>
+      <div>
+        <span class="lbl">กำหนดเสร็จ</span>
+        <div class="due-row">
+          <label class="datebar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="num" id="dueText">ไม่กำหนด</span><input id="fDue" type="date" aria-label="เลือกวันที่กำหนดเสร็จ"></label>
+          <button type="button" class="qbtn" data-q="0" aria-pressed="false">วันนี้</button>
+          <button type="button" class="qbtn" data-q="1" aria-pressed="false">พรุ่งนี้</button>
+          <button type="button" class="qbtn" data-q="none" aria-pressed="true">ไม่กำหนด</button>
+        </div>
+      </div>
+      <div>
+        <span class="lbl" id="priLbl">ความสำคัญ</span>
+        <div class="pseg" id="priSeg" role="group" aria-labelledby="priLbl">
+          <button type="button" data-p="0" aria-pressed="true">ปกติ</button>
+          <button type="button" data-p="1" aria-pressed="false">สำคัญ</button>
+          <button type="button" data-p="2" aria-pressed="false">ด่วน</button>
+        </div>
+      </div>
+      <fieldset><legend>หมวดหมู่</legend><div class="chips" id="chips"></div></fieldset>
+      <div class="field"><label for="fNote">โน้ต</label><textarea id="fNote" maxlength="200" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)"></textarea></div>
+      <button class="save" id="saveBtn" type="submit">เพิ่มงาน</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>เลิกทำ</button></div>
+
+<script src="script.js"></script>
+</body>
+</html>
